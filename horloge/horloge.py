@@ -124,7 +124,6 @@ class Horloge:
 
     def mqtt_cb(self, topic, msg):
         """CallBack messages MQTT"""
-        print(f"Horloge.mqtt_cb({topic}, {msg})")
         if 'alert' in topic:
             self.alerte.alerte(msg)
             self.first = True

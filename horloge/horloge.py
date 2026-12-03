@@ -194,12 +194,13 @@ class Horloge:
         self.display.set_pen(Color.BLACK)
         self.display.rectangle(240, 0, 240, 240)
         self.display.set_pen(self.fg)
-        self.vector.set_font("Roboto-Medium.af", 40)
+        self.vector.set_font("Roboto-Medium-With-Material-Symbols.af", 40)
         jour = f"{JOURS[wd]}"
         dim = self.vector.measure_text(jour)
         self.vector.text(jour, 360 - int(dim[2] // 2), 40)
         mois = f"{MOIS[month - 1]}"
-        dim = self.vector.measure_text(mois)
+        dim = self.vector.measure_text(
+            mois.replace('û', 'u').replace('é', 'e'))
         self.vector.text(mois, 360 - int(dim[2] // 2), 140)
         self.vector.set_font("Roboto-Medium.af", 64)
         date = f"{day}"

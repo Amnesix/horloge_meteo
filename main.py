@@ -1,3 +1,5 @@
+import io
+import sys
 import time
 
 import presto
@@ -64,15 +66,16 @@ display.set_pen(Color.BLACK)
 display.clear()
 presto.update()
 while True:
-    horloge.affiche()
-    """
     try:
         horloge.affiche()
-    except Exception:
+    except Exception as e:
+        buf = io.StringIO()
+        sys.print_exception(e, buf)
         display.set_pen(Color.BLACK)
         display.clear()
-        presto.update()
-        mqtt.disconnect(False)
-        # Redémarrage
-        machine.reset()
-    """
+        vector.set_font("Roboto-Medium-With-Material-Symbols.af", 20)
+        lignes = buf.getvalue().split('\n')
+        for ligne in lignes:
+            loggin.log(ligne)
+        time.sleep(10**8)
+        sys.exit(1)

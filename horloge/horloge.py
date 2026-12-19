@@ -306,8 +306,14 @@ class Horloge:
         except KeyError:
             return
         debut = 0
-        while forecast[debut]['time_epoch'] < now:
-            debut += 1
+        try:
+            while forecast[debut]['time_epoch'] < now:
+                debut += 1
+        except KeyError:
+            try:
+                forecast = self.meteo['forecast']['forecastday'][1]['hour']
+            except KeyError:
+                return
         x = 248
         for _ in '123':
             self.vector.set_font("Roboto-Medium-With-Material-Symbols.af", 28)
@@ -403,7 +409,8 @@ class Horloge:
         # start = time.time_ns()
         fct = (self.aff_current_weather, self.aff_hourly_weather,
                self.aff_daily_weather)
-        if now - self.last_weather >= 300:
+        # Récupération de la météto toutes les 10mn
+        if now - self.last_weather >= 600:
             meteo = get_weather()
             if meteo is None:
                 self.last_weather = now

@@ -14,6 +14,7 @@ from horloge.utils import (
     Color,
     Log,
     get_api,
+    hms,
     update_time,
     wifi_connect,
 )
@@ -74,6 +75,7 @@ while True:
         display.set_pen(Color.BLACK)
         display.clear()
         vector.set_font("Roboto-Medium-With-Material-Symbols.af", 20)
+        s = f"{hms()}:Exception de niveau 1:"
         lignes = buf.getvalue().split('\n')
         for ligne in lignes:
             loggin.log(ligne)

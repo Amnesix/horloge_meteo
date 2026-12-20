@@ -196,6 +196,7 @@ def verifier_connexion(presto, loggin, reconnect=True):
 
 
 def update_time(loggin, show_log=True):
+    # Cf https://www.pythontutorials.net/blog/micropython-ntptime/
     # Mise à l'heure
     if show_log:
         loggin.log("Mise à l'heure")
@@ -209,7 +210,7 @@ def update_time(loggin, show_log=True):
         ntptime.host = NTPHOST[server]
         try:
             ntptime.settime()
-        except Exception:
+        except OSError:
             if show_log:
                 s += " : Erreur !"
                 loggin.log(s, nl=False)

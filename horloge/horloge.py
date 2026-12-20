@@ -33,7 +33,6 @@ class Horloge:
     force_backlight = None
     hfs = cfs = mfs = False
     last_NE = None
-    meteo = {}
     weather = 0
     last_weather = 0
     connected = True
@@ -50,6 +49,7 @@ class Horloge:
         alerte,
         loggin,
     ):
+        self.meteo = {}
         self.presto = presto
         self.display = display
         self.vector = vector
@@ -133,7 +133,7 @@ class Horloge:
         elif 'debug' in topic:
             # TODO >JMO< À VÉRIFIER !!!
             print(f'exec({msg})')
-            exec(msg)
+            sys.exec(msg)
 
     def set_backlight(self, bl):
         self.backlight = bl
@@ -294,6 +294,17 @@ class Horloge:
             except KeyError as e:
                 print(f"Double exception (237) : {e}")
 
+    def get_meteo(self, now):
+        meteo = get_weather()
+        if meteo is None:
+            self.last_weather = now
+            meteo = {}
+            print(f"{hms()}:On redemande dans 2mn")
+        else:
+            self.meteo = meteo
+            self.last_weather = now
+            print(f"{hms()}:Météo OK")
+
     def aff_hourly_weather(self, now):
         if self.meteo is None:
             self.vector.set_font("Roboto-Medium-With-Material-Symbols.af", 20)
@@ -309,13 +320,23 @@ class Horloge:
         try:
             while forecast[debut]['time_epoch'] < now:
                 debut += 1
+                if debut == 24:
+                    forecast = self.meteo['forecast']['forecastday'][1]['hour']
+                    debut = 0
         except KeyError:
             try:
                 forecast = self.meteo['forecast']['forecastday'][1]['hour']
+                debut = 0
+            except KeyError:
+                return
+        except IndexError:
+            try:
+                forecast = self.meteo['forecast']['forecastday'][1]['hour']
+                debut = 0
             except KeyError:
                 return
         x = 248
-        for _ in '123':
+        for _ in range(3):
             self.vector.set_font("Roboto-Medium-With-Material-Symbols.af", 28)
             self.display.set_pen(self.fg)
             y = 300
@@ -411,15 +432,7 @@ class Horloge:
                self.aff_daily_weather)
         # Récupération de la météto toutes les 10mn
         if now - self.last_weather >= 600:
-            meteo = get_weather()
-            if meteo is None:
-                self.last_weather = now
-                meteo = {}
-                print(f"{hms()}:On redemande dans 2mn")
-            else:
-                self.meteo = meteo
-                self.last_weather = now
-                print(f"{hms()}:Météo OK")
+            self.get_meteo(now)
         self.display.set_pen(Color.BLACK)
         self.display.rectangle(240, 240, 240, 240)
         self.display.set_pen(self.fg)

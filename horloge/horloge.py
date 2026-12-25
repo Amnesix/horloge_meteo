@@ -11,7 +11,6 @@ from horloge.utils import (
     JOURS,
     MOIS,
     TZ,
-    VEML7700,
     Color,
     get_touch,
     get_weather,
@@ -19,6 +18,7 @@ from horloge.utils import (
     update_time,
     verifier_connexion,
 )
+from horloge.veml7700 import VEML7700
 from horloge.version import __title__, __version__
 
 v = sys.version
@@ -113,8 +113,8 @@ class Horloge:
 
         self.i2c = I2C()
         try:
-            self.sensor = VEML7700(self.i2c)
-            self.lux = self.sensor.lux
+            self.sensor = VEML7700(i2c=self.i2c)
+            self.lux = self.sensor.read_lux()
         except OSError as e:
             self.loggin.log(str(e))
             print(e)
@@ -465,7 +465,7 @@ class Horloge:
                 else:
                     self.backlight = 1
             else:
-                self.lux = self.sensor.lux
+                self.lux = self.sensor.read_lux()
                 if self.lux < self.lux_min:
                     self.lux_min = self.lux
                 elif self.lux > self.lux_max:

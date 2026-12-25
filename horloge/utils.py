@@ -528,4 +528,5 @@ class VEML7700:
 
     @property
     def lux(self):
-        return self.light * 0.0576
+        # return self.light * 0.0576
+        return self.light / 2.1331

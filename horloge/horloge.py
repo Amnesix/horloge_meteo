@@ -470,10 +470,10 @@ class Horloge:
                     self.lux_min = self.lux
                 elif self.lux > self.lux_max:
                     self.lux_max = self.lux
-                if self.lux < 1:
-                    self.backlight = .01
-                else:
-                    self.backlight = min(self.lux / 10, 1)
+                # if self.lux < 1:
+                #     self.backlight = .01
+                # else:
+                self.backlight = min(self.lux / 100, 1)
         else:
             self.backlight = self.force_backlight
 

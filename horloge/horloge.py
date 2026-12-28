@@ -7,6 +7,7 @@ from machine import I2C
 from picovector import Polygon
 from pngdec import PNG
 
+import ota
 from horloge.utils import (
     JOURS,
     MOIS,
@@ -25,6 +26,7 @@ v = sys.version
 __python__ = "µPython - " + v.split(";")[0]
 
 WIDTH, HEIGHT = 480, 480
+DELAI_UPDATE = 5
 
 
 class Horloge:
@@ -73,9 +75,11 @@ class Horloge:
         # Pour le décodage de l'image de fond
         self.jpg = jpegdec.JPEG(self.display)
 
-        self.mqtt.set_callback(self.mqtt_cb)
+        if self.mqtt is not None:
+            self.mqtt.set_callback(self.mqtt_cb)
         self.lst_con = time.time()
         self.next_update_time = self.lst_con + 12 * 60 * 60
+        self.next_update = self.lst_con + DELAI_UPDATE * 60
 
         self.hub = Polygon()
         self.hub.circle(int(WIDTH / 4), int(HEIGHT / 4), 5)
@@ -127,7 +131,14 @@ class Horloge:
 
     def mqtt_cb(self, topic, msg):
         """CallBack messages MQTT"""
-        if 'alert' in topic:
+        print(f"Réception mqtt : {topic}")
+        if 'home/update' == topic:
+            print("Vérification des mises à jour")
+            try:
+                ota.check_and_apply(None)
+            except Exception as e:
+                print("OTA ignoré:", e)  # on démarre quand même sur l'existant
+        elif 'alert' in topic:
             self.alerte.alerte(msg)
             self.first = True
         elif 'debug' in topic:
@@ -481,18 +492,19 @@ class Horloge:
         self.first = True
         self.presto.set_backlight(self.backlight)
         lst_bl = self.backlight
+        if self.mqtt is not None:
+            self.mqtt.send_msg("ping", self.mqtt.client_id)
         while True:
             now = time.time()
-            if self.connected:
-                """if self.mqtt.client is None:
-                    if self.mqtt.connect():
-                        self.first = True
-                else:"""
+            if self.mqtt is not None and self.connected:
                 if self.mqtt.check_msg():
                     self.first = True
                 else:
                     self.connected = False
             self.gere_touch()
+            if now >= self.next_update:
+                ota.check_and_apply(None)
+                self.next_update = now + DELAI_UPDATE * 60
             t1 = now == self.next_update_time or not self.connected
             t2 = verifier_connexion(self.presto,
                                     self.loggin,

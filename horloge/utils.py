@@ -188,11 +188,14 @@ def wifi_connect(presto, loggin=None, wait=True):
 
 def verifier_connexion(presto, loggin, reconnect=True):
     """En cas de perte de connexion, tentative de reconnexion"""
-    if not presto.wifi.isconnected() and reconnect:
-        loggin.log("Perte de connexion !", screen=3)
-        loggin.log("Tentative de reconnexion...", screen=3)
-        return wifi_connect(presto, loggin=loggin, wait=False)
-    return False
+    if not presto.wifi.isconnected():
+        if reconnect:
+            loggin.log("Perte de connexion !", screen=3)
+            loggin.log("Tentative de reconnexion...", screen=3)
+            return wifi_connect(presto, loggin=loggin, wait=False)
+        else:
+            return False
+    return True
 
 
 def update_time(loggin, show_log=True):

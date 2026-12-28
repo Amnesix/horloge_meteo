@@ -5,6 +5,7 @@ import time
 import presto
 from picovector import ANTIALIAS_BEST, PicoVector, Transform
 
+import ota
 from horloge.calendar import Calendar
 from horloge.horloge import Horloge
 from horloge.mqtt import MQTT
@@ -19,6 +20,9 @@ from horloge.utils import (
     wifi_connect,
 )
 from horloge.version import __title__, __version__
+
+# Le délai d'interrogation mqtt est trop important !
+USE_MQTT = False
 
 # Initialisation générale
 # layers=1 nécessaire pour partial_update()
@@ -41,6 +45,7 @@ loggin = Log(presto, display, vector, f"{__title__} - {__version__}")
 loggin.log("Connexion Wifi en cours...")
 # Connection / Mise à l'heure
 wifi_connect(presto, loggin)
+print(f"Connexion = {presto.wifi.isconnected()}")
 while not update_time(loggin):
     pass
 TZ.init(loggin)
@@ -49,19 +54,27 @@ start = time.time()
 offset = 3600 * TZ.get_offset(s)
 y, m, d, H, M, S, _, *_ = time.gmtime(s + offset)
 loggin.log(f"{y}/{m:02d}/{d:02d} {H:02d}:{M:02d}:{S:02d}")
+# Mise à jour initiale
+try:
+    ota.check_and_apply(loggin)
+except Exception as e:
+    print("OTA ignoré:", e)  # on démarre quand même sur l'existant
 # Initialisation affichage message d'alerte
 alerte = Alerte(presto, display, vector, touch, loggin)
 # Initialistion du broker MQTT (lien Home Assistant)
-broker, port = get_api()[1]
-mqtt = MQTT(presto, broker, port, alerte, loggin)
+if USE_MQTT:
+    broker, port = get_api()[1]
+    mqtt = MQTT(presto, broker, port, alerte, loggin)
+else:
+    mqtt = None
 # Création des différents objets page
-# mqttlogs = MQTTLog(presto, display, vector, touch, mqtt, alerte)
 calendar = Calendar(presto, display, vector, touch, alerte, loggin)
 horloge = Horloge(presto, display, vector, t, touch, mqtt, calendar, alerte,
                   loggin)
 
 # Lancement de l'affichage principal
-mqtt.set_fin_init()
+if mqtt is not None:
+    mqtt.set_fin_init()
 loggin.log("Lancement boucle de traitement")
 display.set_pen(Color.BLACK)
 display.clear()
@@ -81,3 +94,4 @@ while True:
             loggin.log(ligne)
         time.sleep(10**8)
         sys.exit(1)
+# The end

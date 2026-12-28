@@ -8,6 +8,7 @@ from horloge.utils import TZ, verifier_connexion
 
 SOUSCRIPTIONS = {
     "home/pong": "-",
+    "home/update": "-",
     "home/alerte": "-",
     "home/debug": "print('OK, je suis là')",
 }
@@ -108,6 +109,7 @@ class MQTT:
 
     def mqtt_callback(self, topic, msg):
         # message_string = msg.decode('utf-8')  # Decode the MQTT message
+        print(f"mqtt_callback() : topic = {topic}")
         topic = topic.decode()
         msg = msg.decode('utf-8')
         self.last_msg = time.time()
@@ -135,17 +137,18 @@ class MQTT:
         return SOUSCRIPTIONS[topic]
 
     def check_msg(self):
-        if not verifier_connexion(self.presto, self.loggin, reconnect=False):
+        if not verifier_connexion(self.presto, self.loggin, reconnect=True):
+            print("pas de connexion !")
             return False
         t = time.time()
-        if t - self.last_ping >= self.delai:
-            self.pong = False
+        if t - self.last_ping >= DELAI_PING:  # self.delai:
             self.last_ping = t
             if not self.pong:  # and self.autoreco:
                 print("Perte mqtt, reconnexion")
                 self.delai = (DELAI_RECO, DELAI_PING)[self.reconnect()]
                 return True
             self.send_msg("ping", self.client_id)
+            self.pong = False
         if self.client is not None:
             self.client.check_msg()
         try:

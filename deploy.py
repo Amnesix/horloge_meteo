@@ -19,7 +19,7 @@ shutil.copytree(SRC,
                                               "*.svg", "*.png", "conv_img",
                                               "deploy*", "mapping.py",
                                               "secret.py", "maj.sh",
-                                              "README.md"))
+                                              "README.md", "meteo_pos.py"))
 
 files = {
     p.relative_to(rel).as_posix(): {

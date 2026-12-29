@@ -25,3 +25,11 @@ CONFIG = {
 }
 ```
 
+# Installation initial
+Pour le moment :
+Créer le répertoire :img/
+Copier récursivement les répertoires icons & icons64
+Créer le répertoire :horloge/ et y copier le fichier meteo_pos.py avec :\
+```python
+POS_NAME='nom-de-la-ville-ou-du-lieu'
+```

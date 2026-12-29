@@ -7,12 +7,12 @@ import ntptime
 import requests
 from picovector import Polygon
 
+from horloge.meteo_pos import POS_NAME
 from horloge.secret import APIHA, CONFIG, METEO_KEY, MQTT_DISTANT
 
-OZOIR = (48.763827, 2.671739)
-OZOIR_NAME = "ozoir-la-ferriere"
+VAL_DE_FONTENAT = "val_de_fontenay"
 WEATHER_API = "https://api.weatherapi.com/v1"
-METEO_URL = f"{WEATHER_API}/current.json?key={METEO_KEY}&q={OZOIR_NAME}&aqi=no&lang=fr"
+METEO_URL = f"{WEATHER_API}/current.json?key={METEO_KEY}&q={POS_NAME}&aqi=no&lang=fr"
 MAX_TENTATIVES_WIFI = 2 * len(CONFIG)
 
 NTPHOST = (
@@ -322,7 +322,7 @@ def get_forecast(location: str, days: int = 3) -> dict | None:
 
 def get_weather():
     """Retourner toutes les informations en un seul appel"""
-    return get_forecast(OZOIR_NAME, 3)
+    return get_forecast(POS_NAME, 3)
 
 
 # ======================================================================

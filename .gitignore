@@ -2,5 +2,6 @@ jeton_ha
 paulmann_vers_yeelight.yaml
 .ropeproject
 horloge/secret.py
+horloge/meteo_pos.py
 test.py
 secrets.py

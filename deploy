@@ -1,4 +1,6 @@
 #!zsh
+# Création de la version
 python deploy.py
 cd ../deploy/current
+# et copie sur le serveur de fichier.
 scp -r -i ~/.ssh/srvdb * 192.168.1.16:/usr/share/pmcnet-html/ota

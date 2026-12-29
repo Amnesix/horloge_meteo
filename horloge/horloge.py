@@ -22,8 +22,10 @@ from horloge.utils import (
 from horloge.veml7700 import VEML7700
 from horloge.version import __title__, __version__
 
-v = sys.version
-__python__ = "µPython - " + v.split(";")[0]
+try:
+    from horloge.secret import COEF_BACKLIGHT
+except ImportError:
+    COEF_BACKLIGHT = 1
 
 WIDTH, HEIGHT = 480, 480
 DELAI_UPDATE = 5
@@ -480,7 +482,7 @@ class Horloge:
                 if self.lux < self.lux_min:
                     self.lux_min = self.lux
                 elif self.lux > self.lux_max:
-                    self.lux_max = self.lux
+                    self.lux_max = self.lux * COEF_BACKLIGHT
                 # if self.lux < 1:
                 #     self.backlight = .01
                 # else:

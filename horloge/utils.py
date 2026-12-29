@@ -7,7 +7,10 @@ import ntptime
 import requests
 from picovector import Polygon
 
-from horloge.meteo_pos import POS_NAME
+try:
+    from horloge.meteo_pos import POS_NAME
+except ImportError:
+    POS_NAME = 'ozoir-la-ferriere'
 from horloge.secret import APIHA, CONFIG, METEO_KEY, MQTT_DISTANT
 
 VAL_DE_FONTENAT = "val_de_fontenay"

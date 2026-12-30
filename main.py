@@ -2,10 +2,8 @@ import io
 import sys
 import time
 
-import presto
-from picovector import ANTIALIAS_BEST, PicoVector, Transform
-
 import ota
+import presto
 from horloge.calendar import Calendar
 from horloge.horloge import Horloge
 from horloge.mqtt import MQTT
@@ -20,9 +18,13 @@ from horloge.utils import (
     wifi_connect,
 )
 from horloge.version import __title__, __version__
+from picovector import ANTIALIAS_BEST, PicoVector, Transform
 
 # Le délai d'interrogation mqtt est trop important !
 USE_MQTT = False
+
+with open("id", "rt") as f:
+    id = f.read()
 
 # Initialisation générale
 # layers=1 nécessaire pour partial_update()
@@ -42,6 +44,7 @@ vector.set_transform(t)
 vector.set_antialiasing(ANTIALIAS_BEST)
 # Initialisation classe log infos
 loggin = Log(presto, display, vector, f"{__title__} - {__version__}")
+loggin.log(f"id = {id}")
 loggin.log("Connexion Wifi en cours...")
 # Connection / Mise à l'heure
 wifi_connect(presto, loggin)
@@ -59,6 +62,7 @@ try:
     ota.check_and_apply(loggin)
 except Exception as e:
     print("OTA ignoré:", e)  # on démarre quand même sur l'existant
+
 # Initialisation affichage message d'alerte
 alerte = Alerte(presto, display, vector, touch, loggin)
 # Initialistion du broker MQTT (lien Home Assistant)

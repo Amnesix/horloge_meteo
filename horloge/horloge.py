@@ -1,12 +1,9 @@
 import gc
+import json
 import sys
 import time
 
 import jpegdec
-from machine import I2C
-from picovector import Polygon
-from pngdec import PNG
-
 import ota
 from horloge.utils import (
     JOURS,
@@ -21,11 +18,10 @@ from horloge.utils import (
 )
 from horloge.veml7700 import VEML7700
 from horloge.version import __title__, __version__
-
-try:
-    from horloge.secret import COEF_BACKLIGHT
-except ImportError:
-    COEF_BACKLIGHT = 1
+from machine import I2C
+from ota_http import get_bytes
+from picovector import Polygon
+from pngdec import PNG
 
 WIDTH, HEIGHT = 480, 480
 DELAI_UPDATE = 5
@@ -77,7 +73,9 @@ class Horloge:
         self.vector.set_font("Roboto-Medium-With-Material-Symbols.af", 25)
         # Pour le décodage de l'image de fond
         self.jpg = jpegdec.JPEG(self.display)
-
+        with open("id", "rt") as f:
+            self.id = f.read()
+        self.get_backlight()
         if self.mqtt is not None:
             self.mqtt.set_callback(self.mqtt_cb)
         self.lst_con = time.time()
@@ -152,6 +150,17 @@ class Horloge:
     def set_backlight(self, bl):
         self.backlight = bl
         print(f'backlight = {bl}')
+
+    def get_backlight(self):
+        try:
+            self.coef_backlight = json.loads(
+                get_bytes(
+                    f"https://36cny6j6.fbxos.fr:57043/devices/{self.id}/params.json"
+                ).decode())["backlight"]
+        except OSError:
+            self.coef_backlight = 1.
+        except KeyError:
+            self.coef_backlight = 1.
 
     def gere_touch(self):
         data = get_touch(self.touch)
@@ -488,7 +497,7 @@ class Horloge:
                 # if self.lux < 1:
                 #     self.backlight = .01
                 # else:
-                self.backlight = min(self.lux * COEF_BACKLIGHT / 100, 1)
+                self.backlight = min(self.lux * self.coef_backlight / 100, 1)
         else:
             self.backlight = self.force_backlight
 

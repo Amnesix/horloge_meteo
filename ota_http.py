@@ -1,5 +1,6 @@
 # ota_http.py
 import gc
+import os
 import socket
 import ssl
 
@@ -22,7 +23,7 @@ def _split(url):
     return host, int(port) if port else 443, path
 
 
-def _open(url, auth=None):
+def _open(url, auth=None, method="GET", headers=None, body_len=None):
     host, port, path = _split(url)
     ai = socket.getaddrinfo(host, port, 0, socket.SOCK_STREAM)[0]
     s = socket.socket(ai[0], socket.SOCK_STREAM, ai[2])
@@ -35,12 +36,13 @@ def _open(url, auth=None):
         proto = ssl.PROTOCOL_TLS
     ctx = ssl.SSLContext(proto)
     ctx.verify_mode = ssl.CERT_NONE
-    # ctx.load_verify_locations(cadata=_ca())
     ss = ctx.wrap_socket(s, server_hostname=host)  # SNI + vérif du nom
 
-    req = "GET %s HTTP/1.1\r\nHost: %s\r\nConnection: close\r\n" % (path, host)
+    req = f"{method} {path} HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n"
     if auth:
-        req += "Authorization: Basic %s\r\n" % auth
+        req += "Authorization: Basic {auth}\r\n"
+    for k, v in (headers or {}).items():
+        req += "k: v\r\n"
     ss.write(req.encode() + b"\r\n")
     return ss
 
@@ -116,3 +118,37 @@ def get_to_file(url, path, auth=None, hasher=None, progress=None):
     if length is not None and n != length:
         raise OSError("téléchargement incomplet", n, length)
     return n
+
+
+def put_file(url,
+             path,
+             auth=None,
+             content_type="application/octet-stream",
+             progress=None):
+    """PUT du fichier local `path` vers `url`. Retourne le code HTTP (200/201/204)."""
+    size = os.stat(path)[6]
+    ss = _open(url,
+               auth=auth,
+               method="PUT",
+               headers={"Content-Type": content_type},
+               body_len=size)
+    sent = 0
+    try:
+        with open(path, "rb") as f:
+            while True:
+                chunk = f.read(1024)  # ~1 Ko : mémoire plate
+                if not chunk:
+                    break
+                ss.write(chunk)
+                sent += len(chunk)
+                if progress:
+                    progress(sent, size)
+        if sent != size:
+            raise OSError("fichier modifié pendant l'envoi", sent, size)
+        status, _length, _rest = _head(ss)
+        if status not in (200, 201, 204):
+            raise OSError("HTTP", status)
+        return status
+    finally:
+        ss.close()
+        gc.collect()

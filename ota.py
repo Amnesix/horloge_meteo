@@ -8,8 +8,13 @@ import machine
 
 import ota_http
 
-BASE = "https://36cny6j6.fbxos.fr:57043/ota/"
+SERVEUR = "https://36cny6j6.fbxos.fr:57043/"
+
+UPLOAD_BASE = f"{SERVEUR}/devices"
+BASE = f"{SERVEUR}ota/"
 STATE = "/ota_state.json"
+DEVICE = ''
+AUTH = None
 
 import binascii
 
@@ -100,3 +105,14 @@ def check_and_apply(loggin):
         return False
     gc.collect()
     machine.reset()
+
+
+def upload_file(local_path, remote_name):
+    """Envoie /spool/<remote_name> vers le serveur. Nom fixe, pas de chemin arbitraire."""
+    if "/" in remote_name or ".." in remote_name:
+        raise ValueError("nom refusé")
+    url = UPLOAD_BASE + DEVICE + "/" + remote_name
+    return ota_http.put_file(url,
+                             local_path,
+                             auth=AUTH,
+                             content_type="application/octet-stream")

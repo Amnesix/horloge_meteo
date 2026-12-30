@@ -3,7 +3,7 @@ import time
 # import machine
 from umqtt.simple import MQTTClient
 
-from horloge.secret import IDENTITY, MQTT_PASSWD, MQTT_USER
+from horloge.secret import IDENTITY
 from horloge.utils import TZ, verifier_connexion
 
 SOUSCRIPTIONS = {

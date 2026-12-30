@@ -29,6 +29,7 @@ except ImportError:
 
 WIDTH, HEIGHT = 480, 480
 DELAI_UPDATE = 5
+INTERVAL_METEO = 5
 
 
 class Horloge:
@@ -312,7 +313,8 @@ class Horloge:
         if meteo is None:
             self.last_weather = now
             meteo = {}
-            print(f"{hms()}:On redemande dans 2mn")
+            print(
+                f"{hms()}:Erreur meteo. On redemande dans {INTERVAL_METEO}mn")
         else:
             self.meteo = meteo
             self.last_weather = now
@@ -444,7 +446,7 @@ class Horloge:
         fct = (self.aff_current_weather, self.aff_hourly_weather,
                self.aff_daily_weather)
         # Récupération de la météto toutes les 10mn
-        if now - self.last_weather >= 600:
+        if now - self.last_weather >= INTERVAL_METEO * 60:
             self.get_meteo(now)
         self.display.set_pen(Color.BLACK)
         self.display.rectangle(240, 240, 240, 240)
@@ -482,11 +484,11 @@ class Horloge:
                 if self.lux < self.lux_min:
                     self.lux_min = self.lux
                 elif self.lux > self.lux_max:
-                    self.lux_max = self.lux * COEF_BACKLIGHT
+                    self.lux_max = self.lux
                 # if self.lux < 1:
                 #     self.backlight = .01
                 # else:
-                self.backlight = min(self.lux / 100, 1)
+                self.backlight = min(self.lux * COEF_BACKLIGHT / 100, 1)
         else:
             self.backlight = self.force_backlight
 

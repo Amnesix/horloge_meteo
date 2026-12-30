@@ -7,13 +7,14 @@ import ntptime
 import requests
 from picovector import Polygon
 
+from ota_http import get_bytes
+
 try:
     from horloge.meteo_pos import POS_NAME
 except ImportError:
     POS_NAME = 'ozoir-la-ferriere'
 from horloge.secret import APIHA, CONFIG, METEO_KEY, MQTT_DISTANT
 
-VAL_DE_FONTENAT = "val_de_fontenay"
 WEATHER_API = "https://api.weatherapi.com/v1"
 METEO_URL = f"{WEATHER_API}/current.json?key={METEO_KEY}&q={POS_NAME}&aqi=no&lang=fr"
 MAX_TENTATIVES_WIFI = 2 * len(CONFIG)
@@ -293,7 +294,13 @@ class WeatherAPIError(Exception):
         super().__init__(f"WeatherAPI error {code}: {message}")
 
 
-def get_forecast(location: str, days: int = 3) -> dict | None:
+def get_forecast(location: str, day: int = 3) -> dict | None:
+    url = f"https://36cny6j6.fbxos.fr:57043/forecast/{location}.json"
+    data = get_bytes(url)
+    return json.loads(data.decode())
+
+
+def _get_forecast(location: str, days: int = 3) -> dict | None:
     """
     Get weather forecast for a location.
 

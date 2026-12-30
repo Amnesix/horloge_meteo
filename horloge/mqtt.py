@@ -49,9 +49,9 @@ class MQTT:
         self.client = MQTTClient(self.client_id,
                                  self.broker,
                                  port=self.port,
-                                 keepalive=600,
-                                 user=MQTT_USER,
-                                 password=MQTT_PASSWD)
+                                 keepalive=600)
+        # user=MQTT_USER,
+        # password=MQTT_PASSWD)
         self.client.set_callback(self.mqtt_callback)
         try:
             self.client.connect()
@@ -140,7 +140,7 @@ class MQTT:
         if not verifier_connexion(self.presto, self.loggin, reconnect=True):
             print("pas de connexion !")
             return False
-        t = time.time()
+        """t = time.time()
         if t - self.last_ping >= DELAI_PING:  # self.delai:
             self.last_ping = t
             if not self.pong:  # and self.autoreco:
@@ -148,9 +148,7 @@ class MQTT:
                 self.delai = (DELAI_RECO, DELAI_PING)[self.reconnect()]
                 return True
             self.send_msg("ping", self.client_id)
-            self.pong = False
-        if self.client is not None:
-            self.client.check_msg()
+            self.pong = False"""
         try:
             if self.client is not None:
                 self.client.check_msg()

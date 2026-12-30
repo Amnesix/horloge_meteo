@@ -2,8 +2,10 @@ import io
 import sys
 import time
 
-import ota
 import presto
+from picovector import ANTIALIAS_BEST, PicoVector, Transform
+
+import ota
 from horloge.calendar import Calendar
 from horloge.horloge import Horloge
 from horloge.mqtt import MQTT
@@ -18,7 +20,6 @@ from horloge.utils import (
     wifi_connect,
 )
 from horloge.version import __title__, __version__
-from picovector import ANTIALIAS_BEST, PicoVector, Transform
 
 # Le délai d'interrogation mqtt est trop important !
 USE_MQTT = False

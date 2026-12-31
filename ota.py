@@ -1,4 +1,5 @@
 # ota.py
+import binascii
 import gc
 import hashlib
 import json
@@ -16,7 +17,11 @@ STATE = "/ota_state.json"
 DEVICE = ''
 AUTH = None
 
-import binascii
+
+class FakeLoggin:
+
+    def log(self, _):
+        pass
 
 
 def sha256_hex_bytes(data):
@@ -46,23 +51,29 @@ def _load_state():
         return {"version": None}
 
 
-def check_and_apply(loggin):
+def rename(todo):
+    for tmp, dst in todo:
+        try:
+            os.rename(tmp, dst)
+        except OSError:
+            os.remove(dst)
+            os.rename(tmp, dst)
 
-    class fake_loggin:
 
-        def log(self, _):
-            pass
+def check_and_apply(loggin, alerte=None):
 
     if loggin is None:
-        loggin = fake_loggin()
-    # print("check_and_apply()++")
+        loggin = FakeLoggin()
+
     loggin.log(f"get file {BASE}version.json")
     man = json.loads(ota_http.get_bytes(BASE + "version.json"))
     if _load_state().get("version") == man["version"]:
         loggin.log("No update needed")
-        # print("check_and_apply()--")
         return False
-
+    if alerte is not None:
+        alerte.alerte(
+            "Mise à jour en cours. Ne pas éteindre ! Redémarrage automatique en fin de processus",
+            timeout=5)
     todo = []
     for path, meta in man["files"].items():
         dst = "/" + path
@@ -72,24 +83,18 @@ def check_and_apply(loggin):
                 continue
         except OSError:
             pass
-        loggin.log(f"download {path}")
+        loggin.log(f">>> download {path}")
         tmp = dst + ".new"
         h = hashlib.sha256()
         ota_http.get_to_file(BASE + path, tmp, hasher=h)
         sha = _sha256_hex(tmp)
         if sha != meta["sha256"]:
-            # print(f'{path} : {sha} / {meta["sha256"]}')
             os.remove(tmp)
+            loggin.log(f"!!! Upload error : {path}")
             raise OSError("hash", path)
-        # print(f'{path} : append to update list')
         todo.append((tmp, dst))
 
-    for tmp, dst in todo:
-        try:
-            os.rename(tmp, dst)
-        except OSError:
-            os.remove(dst)
-            os.rename(tmp, dst)
+    rename(todo)
 
     for path in man.get("delete", []):
         try:

@@ -446,8 +446,8 @@ class Alerte:
     def show(self, timeout=10):
         # Fin de l'affichage :
         s = time.time() + (100000 if timeout == -1 else timeout)
-        self.display.set_pen(Color.BLACK)
-        self.display.clear()
+        # self.display.set_pen(Color.BLACK)
+        # self.display.clear()
         self.display.set_pen(Color.CYAN)
         self.vector.draw(self.cadre)
         self.display.set_pen(Color.RED)

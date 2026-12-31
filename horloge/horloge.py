@@ -517,7 +517,7 @@ class Horloge:
                     self.connected = False
             self.gere_touch()
             if now >= self.next_update:
-                ota.check_and_apply(None)
+                ota.check_and_apply(None, self.alerte)
                 self.next_update = now + DELAI_UPDATE * 60
             t1 = now == self.next_update_time or not self.connected
             t2 = verifier_connexion(self.presto,

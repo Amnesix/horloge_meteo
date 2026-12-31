@@ -4,6 +4,10 @@ import sys
 import time
 
 import jpegdec
+from machine import I2C
+from picovector import Polygon
+from pngdec import PNG
+
 import ota
 from horloge.utils import (
     JOURS,
@@ -18,10 +22,7 @@ from horloge.utils import (
 )
 from horloge.veml7700 import VEML7700
 from horloge.version import __title__, __version__
-from machine import I2C
 from ota_http import get_bytes
-from picovector import Polygon
-from pngdec import PNG
 
 WIDTH, HEIGHT = 480, 480
 DELAI_UPDATE = 5
@@ -289,7 +290,7 @@ class Horloge:
             ch, cm = data.split()[0].split(':')
             couché = f"{int(ch) + 12}:{cm}"
             self.vector.set_font("Roboto-Medium-With-Material-Symbols.af", 22)
-            self.display.set_pen(Color.GREY)
+            self.display.set_pen(self.fg)
             s = f"Levé {levé} - Couché {couché}"
             x = 240
             y = 479

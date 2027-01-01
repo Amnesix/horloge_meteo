@@ -69,7 +69,10 @@ def _head(ss):
 
 
 def get_bytes(url, auth=None, limit=65536):
-    ss = _open(url, auth)
+    try:
+        ss = _open(url, auth)
+    except OSError:
+        return bytes('{}', encoding='utf-8')
     try:
         status, length, rest = _head(ss)
         if status != 200:

@@ -333,7 +333,10 @@ def _get_forecast(location: str, days: int = 3) -> dict | None:
 def get_weather():
     """Retourner toutes les informations en un seul appel"""
     data = get_forecast(POS_NAME, 3)
-    if 'forecast' not in data:
+    try:
+        if 'forecast' not in data:
+            return None
+    except TypeError:
         return None
     return data
 
